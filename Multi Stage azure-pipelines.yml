@@ -1,0 +1,75 @@
+trigger:
+  branches:
+    include:
+      - main
+      - Development
+
+pool:
+  vmImage: ubuntu-latest
+
+stages:
+  # Stage1: Task1 and Task2
+  - stage: Stage1
+    jobs:
+      - job: job1
+        condition: and(succeeded(), or(eq(variables['Build.SourceBranch'], 'refs/heads/main'), eq(variables['Build.SourceBranch'], 'refs/heads/Development')))
+        steps:
+          - task: CmdLine@2
+            inputs:
+              script: 'echo "Running multi-stage build steps - Task1"'
+            displayName: Task1
+          - task: CmdLine@2
+            inputs:
+              script: 'echo "Running multi-stage build steps - Task2"'
+            displayName: Task2
+
+  # Stage2: Task3
+  - stage: Stage2
+    dependsOn: Stage1
+    jobs:
+      - job: job2
+        condition: and(succeeded(), or(eq(variables['Build.SourceBranch'], 'refs/heads/main'), eq(variables['Build.SourceBranch'], 'refs/heads/Development')))
+        steps:
+          - task: CmdLine@2
+            inputs:
+              script: 'echo "Running multi-stage build steps - Task3"'
+            displayName: Task3
+
+  # Stage3: Task4 and Task5
+  - stage: Stage3
+    dependsOn: Stage2
+    jobs:
+      - job: job3
+        steps:
+          - task: CmdLine@2
+            inputs:
+              script: 'echo "Running multi-stage build steps - Task4"'
+            displayName: Task4
+          - task: CmdLine@2
+            inputs:
+              script: 'echo "Running multi-stage build steps - Task5"'
+            displayName: Task5
+
+  # Stage4: Task6
+  - stage: Stage4
+    dependsOn: Stage3
+    jobs:
+      - job: job4
+        steps:
+          - task: CmdLine@2
+            inputs:
+              script: 'echo "Running multi-stage build steps - Task6"'
+            displayName: Task6
+
+  # Stage5: Task7; waits for Stage3 and Stage4
+  - stage: Stage5
+    dependsOn:
+      - Stage3
+      - Stage4
+    jobs:
+      - job: job5
+        steps:
+          - task: CmdLine@2
+            inputs:
+              script: 'echo "Running multi-stage build steps - Task7"'
+            displayName: Task7
